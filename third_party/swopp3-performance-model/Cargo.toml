@@ -1,0 +1,12 @@
+[workspace]
+members=["core","ffi","py"]
+resolver="2"
+
+[workspace.package]
+edition="2021"
+version="1.1.0"
+license="Apache-2.0"
+authors=["RISE Research Institutes of Sweden"]
+repository="https://github.com/RISE-Maritime/swopp3-performance-model"
+keywords=["ship","wind-propulsion","performance","maritime","wind-assisted"]
+categories=["science","simulation"]

@@ -1,0 +1,16 @@
+[package]
+name="swopp3_performance_model_py"
+description="Python bindings for the SWOPP3 performance model."
+version.workspace=true
+edition.workspace=true
+license.workspace=true
+authors.workspace=true
+repository.workspace=true
+
+[lib]
+crate-type=["cdylib"]
+
+[dependencies]
+pyo3={version="0.22",features=["extension-module", "generate-import-lib"]}
+numpy="0.22"
+swopp3_performance_model={path="../core"}

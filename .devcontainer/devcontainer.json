@@ -1,0 +1,17 @@
+// Python, Rust (for the CPU baselines) and the GitHub CLI, with the host's GPUs. Mount or point to the
+// prepared weather with SPLATTER_DATA, and to the CDS archive with SPLATTER_CDS (README, Reproduce).
+{
+	"name": "SPLATTER",
+	"image": "mcr.microsoft.com/devcontainers/python:3-3.13-trixie",
+	"features": {
+		"ghcr.io/devcontainers/features/rust:1": {},
+		"ghcr.io/devcontainers/features/github-cli:1": {}
+	},
+	"remoteUser": "vscode",
+	"updateRemoteUserUID": true,
+	"containerUser": "vscode",
+	"runArgs": ["--gpus", "all"],
+	"hostRequirements": {
+		"gpu": "optional"
+	}
+}

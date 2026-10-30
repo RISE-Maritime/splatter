@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "splatter-router"
+version = "0.1.0"
+description = "SPLATTER: Slab-ParalleL Arrival-Time Trellis Exact Routing. Deterministic, exact fixed-ETA weather routing on the GPU."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "pyproj"]
+
+[project.optional-dependencies]
+gpu = ["cupy-cuda12x"]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["splatter"]
+
+[tool.setuptools.package-data]
+splatter = ["kernels.cu"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]

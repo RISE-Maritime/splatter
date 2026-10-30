@@ -1,0 +1,24 @@
+[build-system]
+requires = ["maturin>=1.5"]
+build-backend = "maturin"
+
+[project]
+name="swopp3_performance_model"
+version="1.1.0"
+description="Physics-based shaft-power prediction for a wind-assisted ship (SWOPP3 performance model)."
+requires-python=">=3.8"
+dependencies = ["numpy>=1.20"]
+license = "Apache-2.0"
+authors = [{ name = "RISE Research Institutes of Sweden" }]
+keywords = ["ship", "wind-propulsion", "performance", "maritime", "wind-assisted"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering",
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Homepage = "https://github.com/RISE-Maritime/swopp3-performance-model"
+Repository = "https://github.com/RISE-Maritime/swopp3-performance-model"

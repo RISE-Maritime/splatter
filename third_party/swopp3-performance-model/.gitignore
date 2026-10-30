@@ -1,0 +1,69 @@
+# Rust
+/target/
+**/*.rs.bk
+Cargo.lock
+
+# Python
+/venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+*.whl
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.log
+*.tmp
+
+# C/C++ FFI
+*.dll
+*.dll.exp
+*.lib
+*.pdb
+*.obj
+*.o
+*.exp
+*.ilk
+*.idb
+*.pch
+*.suo
+*.user
+*.sdf
+*.ipch
+*.aps
+*.ncb
+*.opensdf
+*.tlog
+*.vspscc
+*.vssscc
+*.vcxproj.user
+*.vcxproj.filters
+*.VC.db
+*.VC.VC.opendb
+
+# Misc
+*.bak
+*.swp
+*.swo
+*.DS_Store
+CACHEDIR.TAG
+
+# Maturin build
+maturin/
+
+# Wheelhouse
+wheels/

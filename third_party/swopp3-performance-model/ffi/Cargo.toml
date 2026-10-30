@@ -1,0 +1,17 @@
+[package]
+name="swopp3_performance_model_ffi"
+description="C ABI (shared library + header) for the SWOPP3 performance model."
+version.workspace=true
+edition.workspace=true
+license.workspace=true
+authors.workspace=true
+repository.workspace=true
+
+[lib]
+name = "swopp3_performance_model"
+crate-type=["cdylib"]
+
+[dependencies]
+swopp3_performance_model={path="../core"}
+
+# Header generation: Requires cbindgen (install with `cargo install cbindgen`)

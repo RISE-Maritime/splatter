@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: Rust tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Install cbindgen
+        run: cargo install cbindgen --locked
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Test (core)
+        run: cargo test -p swopp3_performance_model
+      - name: Build FFI shared library
+        run: cargo build -p swopp3_performance_model_ffi --release
+
+  c-abi:
+    name: C ABI smoke test (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install cbindgen
+        run: cargo install cbindgen --locked
+      - name: Build shared library
+        run: cargo build -p swopp3_performance_model_ffi --release
+      - name: Compile and run C test
+        run: |
+          cc test/test_ffi.c -L target/release -lswopp3_performance_model -o test_ffi
+          LD_LIBRARY_PATH=target/release ./test_ffi
+
+  python:
+    name: Python wheel test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build and install wheel
+        uses: PyO3/maturin-action@v1
+        with:
+          command: build
+          args: --release --manifest-path py/Cargo.toml --out dist
+      - name: Install JAX for the differentiable-model test (Linux only)
+        if: runner.os == 'Linux'
+        run: pip install jax
+      - name: Install and run Python smoke + differentiable-model tests
+        shell: bash
+        run: |
+          pip install --find-links dist swopp3_performance_model
+          python test/test_py.py
+          python test/test_differentiable.py

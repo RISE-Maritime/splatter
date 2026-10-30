@@ -1,0 +1,7 @@
+# Python development dependencies.
+#   maturin    - build the Python bindings / wheels
+#   numpy      - used by plots.ipynb
+#   matplotlib - used by plots.ipynb
+maturin
+numpy
+matplotlib

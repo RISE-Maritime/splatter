@@ -1,0 +1,149 @@
+name: Release
+
+# Tag a commit (e.g. `v0.1.0`) to build artifacts and publish a GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # required to create the GitHub Release
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  wheels:
+    name: Wheels (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            runner: ubuntu-latest
+          - platform: windows-x64
+            runner: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build wheels
+        uses: PyO3/maturin-action@v1
+        with:
+          command: build
+          # manylinux is ignored on Windows runners.
+          manylinux: "2014"
+          args: >-
+            --release
+            --manifest-path py/Cargo.toml
+            --out dist
+            -i python3.8 -i python3.9 -i python3.10 -i python3.11 -i python3.12 -i python3.13
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.platform }}
+          path: dist/*.whl
+
+  ffi:
+    name: Shared library (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            runner: ubuntu-latest
+            lib: libswopp3_performance_model.so
+          - platform: windows-x64
+            runner: windows-latest
+            lib: swopp3_performance_model.dll
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install cbindgen
+        run: cargo install cbindgen --locked
+      - name: Build FFI library
+        run: cargo build -p swopp3_performance_model_ffi --release
+      - name: Stage artifacts
+        shell: bash
+        run: |
+          mkdir -p out
+          cp "target/release/${{ matrix.lib }}" out/
+          cp ffi/swopp3_performance_model.h out/
+          # Windows also produces import/def libraries.
+          cp target/release/swopp3_performance_model.dll.lib out/ 2>/dev/null || true
+          cp target/release/swopp3_performance_model.dll.exp out/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffi-${{ matrix.platform }}
+          path: out/*
+
+  # Verify every built wheel (each Python version, both platforms) before publishing.
+  verify-wheels:
+    name: Verify wheel (${{ matrix.platform.name }}, py${{ matrix.python }})
+    needs: wheels
+    runs-on: ${{ matrix.platform.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - { name: linux-x64, runner: ubuntu-latest }
+          - { name: windows-x64, runner: windows-latest }
+        python: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheels-${{ matrix.platform.name }}
+          path: dist
+      - name: Install wheel and verify golden values
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          pip install --find-links dist swopp3_performance_model
+          python test/check_golden.py
+
+  # Verify the shared libraries (.so/.dll) via ctypes on both platforms.
+  verify-lib:
+    name: Verify shared library (${{ matrix.platform.name }})
+    needs: ffi
+    runs-on: ${{ matrix.platform.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - { name: linux-x64, runner: ubuntu-latest }
+          - { name: windows-x64, runner: windows-latest }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ffi-${{ matrix.platform.name }}
+          path: ffilib
+      - name: Load library and verify golden values
+        run: python test/check_lib.py ffilib
+
+  release:
+    name: Publish GitHub Release
+    needs: [verify-wheels, verify-lib]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Collect files
+        run: |
+          mkdir -p release
+          find artifacts -type f -exec cp {} release/ \;
+          ls -la release
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true

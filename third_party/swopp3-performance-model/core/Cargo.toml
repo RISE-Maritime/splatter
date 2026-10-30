@@ -1,0 +1,13 @@
+[package]
+name="swopp3_performance_model"
+description="Physics-based shaft-power prediction for a wind-assisted ship (SWOPP3 performance model, core library)."
+version.workspace=true
+edition.workspace=true
+license.workspace=true
+authors.workspace=true
+repository.workspace=true
+keywords.workspace=true
+categories.workspace=true
+
+[lib]
+path="src/lib.rs"

@@ -1,0 +1,8 @@
+SPLATTER (Slab-ParalleL Arrival-Time Trellis Exact Routing)
+Copyright 2026 RISE Research Institutes of Sweden
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The vessel power model in splatter/kernels.cu and baseline/src/cost.rs is a trig-free transcription of
+the SWOPP3 performance model (RISE-Maritime/swopp3-performance-model, Apache-2.0, Copyright 2026 RISE
+Research Institutes of Sweden); splatter/evaluate.py calls that model's reference implementation.
