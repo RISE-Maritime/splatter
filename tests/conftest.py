@@ -1,5 +1,5 @@
-"""Shared fixtures. The tests need a CUDA GPU (CuPy), the prepared ERA5 Atlantic data (data/, see
-README) and a Rust toolchain for the CPU baselines; tests whose inputs are missing are skipped."""
+"""Shared fixtures. The tests need a CUDA GPU (CuPy), the prepared ERA5 Atlantic data ($SPLATTER_DATA, else
+data/; see README) and a Rust toolchain for the CPU baselines; tests whose inputs are missing are skipped."""
 import json
 import os
 import shutil
@@ -31,8 +31,9 @@ if not _have_gpu():
 @pytest.fixture(scope="session")
 def era5():
     from splatter import Era5Region
-    if not os.path.exists(os.path.join(ROOT, "data/atl_meta.json")):
-        pytest.skip("prepared ERA5 data missing (router/prep_weather.py)")
+    from splatter.weather import DATA
+    if not os.path.exists(os.path.join(DATA, "atl_meta.json")):
+        pytest.skip("prepared ERA5 data missing (tools/prep_weather.py)")
     return Era5Region("atl")
 
 
