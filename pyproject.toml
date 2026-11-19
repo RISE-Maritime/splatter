@@ -14,6 +14,7 @@ dependencies = ["numpy", "scipy", "pyproj"]
 [project.optional-dependencies]
 gpu = ["cupy-cuda12x"]
 test = ["pytest"]
+refine = ["jax"]
 
 [tool.setuptools]
 packages = ["splatter"]

@@ -371,6 +371,7 @@ within 1% of the evaluator's.
 | `tools/arrival_curves.py`, `tools/arrival_stats.py` | energy against arrival time, one solve per departure → `out/arrival/` |
 | `tools/plot_results.py` | `docs/arrival_curves.png`, `docs/scaling.png` |
 | `tools/plots.py` | `docs/energy_2024.png`, `docs/timing.png` |
+| `tools/refine/` | experimental: continuous refinement of a lattice route (banded Newton with a barrier, JAX); not part of the package, see its README |
 | `tools/` (other) | resolution sweep and table-build timing scripts |
 | `baseline/` | Rust: Dijkstra and CPU slab-DP on exported instances (ensembles included); cost function mirror + test vs the official crate |
 | `third_party/swopp3-performance-model` | vendored RISE model (Apache-2.0) |
