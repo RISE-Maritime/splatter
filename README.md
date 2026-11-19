@@ -348,6 +348,10 @@ sampling) where the sample-point check does not, that a re-plan from a node of a
 route's tail and one from a point on an edge agrees with the CPU slab DP, and that on the production lattice the solver's cost is
 within 1% of the evaluator's.
 
+The hosted CI (`.github/workflows/ci.yml`) has no GPU and no weather data. It runs the Rust test of the cost
+function against the performance model crate, builds the reference solvers, and runs the checks of
+`tools/refine` that need no data.
+
 ## Layout
 
 | path | contents |
