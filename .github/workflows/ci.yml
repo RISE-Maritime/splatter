@@ -1,0 +1,36 @@
+# CPU-only checks. The solver tests in tests/ need a CUDA GPU and the prepared ERA5 data and are run locally
+# (see README, "Tests"); a hosted runner covers the Rust cost function and the refinement tool.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  rust:
+    name: Rust baseline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test the cost function against the performance model crate
+        run: cargo test --release
+        working-directory: baseline
+      - name: Build the reference solvers
+        run: cargo build --release
+        working-directory: baseline
+
+  refine:
+    name: Refinement tool (CPU)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install ".[gpu,test,refine]"
+      - name: Checks that need no weather data
+        run: python -m pytest -q tools/refine

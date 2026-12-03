@@ -78,7 +78,7 @@ def test_banded_step_equals_dense_solve():
     g, H = jax.grad(f)(x), jax.hessian(f)(x)
     p = np.linalg.solve(np.asarray(H) + lam * np.eye(2 * n), -np.asarray(g))
     np.testing.assert_allclose(p_band.ravel(), p, rtol=1e-8, atol=1e-10)
-    assert float(pred) == pytest.approx(-(g @ p + 0.5 * p @ H @ p), rel=1e-8)
+    assert float(pred) == pytest.approx(float(-(g @ p + 0.5 * p @ H @ p)), rel=1e-8)
 
 
 def test_gradient_matches_finite_differences_on_era5():
