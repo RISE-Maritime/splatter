@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use SPLATTER, please cite it as below."
+title: "SPLATTER: Slab-Parallel Arrival-Time Trellis Exact Routing"
+abstract: "Exact, deterministic fixed-arrival weather routing on the GPU: a time-slab dynamic program on the time-expanded graph, with results that are the same to the bit on the GPU and on the reference solvers for the CPU."
+type: software
+authors:
+  - family-names: Olsson
+    given-names: Fredrik
+    affiliation: "RISE Research Institutes of Sweden"
+version: 0.1.2
+date-released: 2026-12-03
+license: Apache-2.0
+repository-code: "https://github.com/RISE-Maritime/splatter"
+keywords:
+  - weather routing
+  - dynamic programming
+  - time-expanded graph
+  - GPU
+  - reproducibility
