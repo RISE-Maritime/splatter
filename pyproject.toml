@@ -17,7 +17,7 @@ Repository = "https://github.com/RISE-Maritime/splatter"
 Issues = "https://github.com/RISE-Maritime/splatter/issues"
 
 [project.optional-dependencies]
-gpu = ["cupy-cuda12x"]
+gpu = ["cupy-cuda12x[ctk]"]  # ctk: the CUDA headers CuPy needs to compile the kernels
 test = ["pytest"]
 refine = ["jax"]
 
