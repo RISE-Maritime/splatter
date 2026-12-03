@@ -170,9 +170,26 @@ def refinement():
               f"(n {a.sum()}): median {np.median(sr[a]):.1f}, 90th pct {np.percentile(sr[a], 90):.0f}, over 10 nm on {100 * np.mean(sr[a] > 10):.0f} % (lattice median {np.median(sl[a]):.1f})")
 
 
+
+def convergence():
+    """Appendix: more Newton steps per barrier level on the 12 departures of the 15th of each month (refine.py mid with
+    REFINE_ITERS = 640 on the Pacific with sails, 160 in all cases) against the 40 steps of the runs."""
+    print("refinement steps (12 departures):")
+    mean = lambda d, s, c: np.mean([r["refined"] for r in J(f"{d}/{s}_{c}.json")])
+    c = "pac_opt_sails"
+    low = [100 * (1 - mean("refine_mid_it640", s, c) / mean("refine_mid", s, c)) for s in ("base", "fine")]
+    gap = [100 * (mean(d, "base", c) / mean(d, "fine", c) - 1) for d in ("refine_mid", "refine_mid_it640")]
+    print(f" {c}, 640 steps: mean refined energy lowered by a further {rng(low)} % (the two starts); "
+          f"refined from base against from fine {gap[0]:.2f} % -> {gap[1]:.2f} %")
+    ch = [100 * (mean("refine_mid_it160", s, c) / mean("refine_mid", s, c) - 1)
+          for c in ("atl_opt_nosails", "atl_opt_sails", "pac_opt_nosails") for s in ("base", "fine")]
+    print(f" other three cases, 160 steps: change of the mean refined energy at most {max(map(abs, ch)):.2f} %")
+
+
 if __name__ == "__main__":
     bench()
     year()
     scaling()
     arrival()
     refinement()
+    convergence()
