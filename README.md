@@ -5,12 +5,12 @@ fixed-arrival weather routing on the GPU.
 
 Weather routing with a fixed arrival time chooses a ship's track and speed together to minimise propulsion energy
 within limits on wind and waves. With arrival time in the state, the problem is a shortest-path problem on a
-time-expanded graph. SPLATTER solves it exactly on one graphics card, and the optimum is the same to the bit on
-every run and on the reference solvers for the CPU in `baseline/`.
+time-expanded graph. SPLATTER solves it exactly on one graphics card. On the benchmark instances,
+the GPU and CPU reference solvers returned identical cost bits under the prescribed arithmetic.
 
-The method and its evaluation are described in the preprint *Exact fixed-arrival weather routing need not be slow:
-SPLATTER, a bit-reproducible time-slab solver for GPUs* (link to follow). The scripts that produce its numbers,
-tables and figures are in [`paper/`](paper/README.md).
+The paper *SPLATTER: A fast, deterministic and exact algorithm for ship weather routing* describes
+the method and its evaluation. Run `bash paper/reproduce.sh` to regenerate the tables, figures and
+statistics from saved results on a CPU. See the [dependencies and instructions](paper/README.md).
 
 ## The idea
 
@@ -72,8 +72,8 @@ and waves at 0.5°. Lattice of 30 nm stages, 10 nm lanes and 15 min slots (5 to 
 * **Voxel limits.** They removed all time over the limits on the 1464 voyages, checked by the evaluator at
   0.1 h and 0.01 h steps, at 0.06 to 2.1% more energy than sampled limits.
 * **Lattice error.** Halving the lane spacing and doubling the lateral moves lowers the mean energy by 1 to 4%, and
-  a local continuous refinement (`tools/refine/`) removes a further 0.7 to 6.2%. The lattice optimum is therefore a
-  reference for comparisons on one lattice, not an estimate of the continuous optimum.
+  local continuous refinement (`tools/refine/`) lowers it by a further 0.7 to 6.2%. Refinement also changes
+  how weather limits are checked, so this reduction cannot isolate the effect of lattice resolution.
 * **Energy against arrival time.** The optimum for the 385 arrival slots within ±48 h costs 1.2 to 1.4 times one
   solve in the median.
 
@@ -185,8 +185,9 @@ python3 tools/fetch_etopo.py                   # ETOPO1 land mask, data/etopo/
 python3 -m pytest                              # exactness tests (about 8 min)
 ```
 
-The preprint's runs: see [`paper/README.md`](paper/README.md).
+See [the paper instructions](paper/README.md) for the full experiments.
 
 ## Citation
 
-See `CITATION.cff`. Licence: Apache-2.0 (`LICENSE`, `NOTICE`).
+See `CITATION.cff`. The software is licensed under Apache-2.0 (`LICENSE`, `NOTICE`).
+The [experimental results](paper/results/README.md) are licensed under [CC BY 4.0](paper/results/LICENSE).

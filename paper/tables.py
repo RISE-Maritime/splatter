@@ -53,7 +53,7 @@ def lattices():
 
 
 def speed():
-    """Table 2: solve time and exactness on the benchmark instances."""
+    """Table 3: solve time and exactness on the benchmark instances."""
     soft = json.load(open(f"{RUNS}/bench_soft.json"))
     vox = json.load(open(f"{RUNS}/bench_voxel_atl.json")) + json.load(open(f"{RUNS}/bench_voxel_pac.json"))
     dp1_pac = json.load(open(f"{RUNS}/bench_voxel_pac_dp1.json"))
@@ -97,7 +97,7 @@ def mean_over(run, route, kind, wps):
 
 
 def year():
-    """Table 4: the year of departures. Departures over a limit, mean hours over, and the energy of the optimum with
+    """Table 5: the year of departures. Departures over a limit, mean hours over, and the energy of the optimum with
     voxel limits relative to sampled limits. Mean energies are not tabulated."""
     out = [r"\begin{tabular}{llrrrrrrr}", r"\toprule",
            r"Passage & Sails & \multicolumn{2}{c}{Great-circle route} & \multicolumn{2}{c}{Sampled limits} & "
@@ -121,7 +121,7 @@ def year():
 
 
 def refine():
-    """Table 3: lattice refinement, evaluated energy relative to the base lattice."""
+    """Table 4: lattice refinement, evaluated energy relative to the base lattice."""
     lc = json.load(open(f"{RUNS}/lattice_check_soft/lattice_check.json"))
     base = {(r["route"], r["date"], r["wps"]): r["eval_mwh"] for r in lc if r["variant"] == "base"}
     variants = []
@@ -156,14 +156,14 @@ def refine():
 
 
 def refinement():
-    """Table B.1: continuous refinement (paper/refine.py) from the base and from the fine lattice optimum, for
+    """Table 6: continuous refinement (paper/refine.py) from the base and from the fine lattice optimum, for
     all departures and for those on which no route (lattice or refined, either start) reaches 90 % of a limit."""
-    out = [r"\begin{tabular}{llrrrrrrrr}", r"\toprule",
-           r"Passage & Sails & $n$ & \multicolumn{2}{c}{Lowered by [\%]} & \multicolumn{4}{c}{Refined from base minus from fine [\%]} & "
+    out = [r"\begin{tabular}{llrrrrrrrrr}", r"\toprule",
+           r"Passage & Sails & $n$ & $n_p$ & \multicolumn{2}{c}{Lowered by [\%]} & \multicolumn{4}{c}{Refined from base minus from fine [\%]} & "
            r"Within \\",
-           r" & & & base & fine & mean & median & 5th & 95th & 0.5\% [\%] \\", r"\midrule"]
-    blocks = {"all": [r"\multicolumn{10}{l}{\emph{All departures}} \\"],
-              "calm": [r"\midrule", r"\multicolumn{10}{l}{\emph{Departures on which no route reaches 90\% of a limit}} \\"]}
+           r" & & & & base & fine & mean & median & 5th & 95th & 0.5\% [\%] \\", r"\midrule"]
+    blocks = {"all": [r"\multicolumn{11}{l}{\emph{All departures}} \\"],
+              "calm": [r"\midrule", r"\multicolumn{11}{l}{\emph{Departures on which no route reaches 90\% of a limit}} \\"]}
     for route, wps in CASES:
         c = f"{route}_opt_{wps}"
         b, f = (json.load(open(f"{RUNS}/refine_year/{s}_{c}.json")) for s in ("base", "fine"))
@@ -185,7 +185,7 @@ def refinement():
             kept = f"{sum(x['kept_lattice'] for x in b)}/{sum(x['kept_lattice'] for x in f)}" if name == "all" else \
                 f"{sum(x['kept_lattice'] for x, y in zip(b, k) if y)}/{sum(x['kept_lattice'] for x, y in zip(f, k) if y)}"
             blocks[name].append(
-                f"{NAME[route]} & {NAME[wps]} & {k.sum()} & {100 * (1 - rb[k].mean() / lb[k].mean()):.2f} & "
+                f"{NAME[route]} & {NAME[wps]} & {k.sum()} & {(k & both).sum()} & {100 * (1 - rb[k].mean() / lb[k].mean()):.2f} & "
                 f"{100 * (1 - rf[k].mean() / lf[k].mean()):.2f} & ${100 * (rb[k & both].mean() / rf[k & both].mean() - 1):+.2f}$ & ${np.median(gap):+.2f}$ & "
                 f"${np.percentile(gap, 5):+.2f}$ & ${np.percentile(gap, 95):+.2f}$ & {100 * np.mean(np.abs(gap) < 0.5):.0f} \\\\")
         for s, rows in (("base", b), ("fine", f)):

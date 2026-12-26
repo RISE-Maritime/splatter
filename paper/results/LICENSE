@@ -1,0 +1,18 @@
+SPDX-License-Identifier: CC-BY-4.0
+
+The experimental results in results.zip are licensed under the Creative
+Commons Attribution 4.0 International licence.
+
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+Suggested attribution
+
+Fredrik Olsson (2026), Experimental results for "SPLATTER: A fast,
+deterministic and exact algorithm for ship weather routing",
+https://github.com/RISE-Maritime/splatter/tree/main/paper/results,
+CC BY 4.0. Cite the archived release used and indicate any changes.
+
+This licence covers the experimental results. The solver and analysis
+scripts retain the repository's Apache-2.0 licence. External input data
+retain their original terms.

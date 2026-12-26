@@ -1,4 +1,4 @@
-"""Numbers quoted in the text of Sections 5 and 6 that are not in a table. Prints; writes nothing.
+"""Numbers quoted in the text of the results and appendix that are not in a table. Prints; writes nothing.
 
     python paper/stats.py
 """
@@ -163,8 +163,17 @@ def refinement():
                   f"refined base against fine (n {kb.sum()}) {100 * (rb[kb].mean() / rf[kb].mean() - 1):+.2f} %, fine lattice against base lattice {100 * (lf[k].mean() / lb[k].mean() - 1):+.2f} %")
         gap = np.abs(rb / rf - 1)
         ok = [i for i in range(366) if b[i]["best"] and f[i]["best"]]
-        sr = np.array([_sep((np.array(b[i]["best"]["lat"]), np.array(b[i]["best"]["lon"])), (np.array(f[i]["best"]["lat"]), np.array(f[i]["best"]["lon"]))) for i in ok])
-        sl = np.array([_sep(_track("year_voxel", c, b[i]["date"]), _track("year_voxel_lanes", c, b[i]["date"])) for i in ok])
+        # The compact evidence set stores the two per-voyage distances.
+        distances = os.path.join(R, "separation.csv")
+        if os.path.isfile(distances):
+            with open(distances) as fh:
+                pairs = [row for row in csv.DictReader(fh) if row["case"] == c]
+            assert [r["date"] for r in pairs] == [b[i]["date"] for i in ok]
+            sr = np.array([float(r["refined_nm"]) for r in pairs])
+            sl = np.array([float(r["lattice_nm"]) for r in pairs])
+        else:
+            sr = np.array([_sep((np.array(b[i]["best"]["lat"]), np.array(b[i]["best"]["lon"])), (np.array(f[i]["best"]["lat"]), np.array(f[i]["best"]["lon"]))) for i in ok])
+            sl = np.array([_sep(_track("year_voxel", c, b[i]["date"]), _track("year_voxel_lanes", c, b[i]["date"])) for i in ok])
         a = gap[ok] < 0.005
         print(f"   largest separation of the two refined routes [nm]: median {np.median(sr):.1f} (lattice routes {np.median(sl):.1f}); where the energies agree within 0.5 % "
               f"(n {a.sum()}): median {np.median(sr[a]):.1f}, 90th pct {np.percentile(sr[a], 90):.0f}, over 10 nm on {100 * np.mean(sr[a] > 10):.0f} % (lattice median {np.median(sl[a]):.1f})")

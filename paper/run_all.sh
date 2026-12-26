@@ -23,6 +23,7 @@ run arrival_curves_soft python tool.py soft arrival_curves
 run sizes python sizes.py
 run slab_width python slab_width.py
 run fine_steps python fine_steps.py
+run verify_samples python verify_samples.py
 run land_audit python land_audit.py
 run refine_year env XLA_PYTHON_CLIENT_PREALLOCATE=false python refine.py year
 run refine_mid_it640 env XLA_PYTHON_CLIENT_PREALLOCATE=false REFINE_ITERS=640 python refine.py mid pac sails
